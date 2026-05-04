@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Planificador UPC</title>
+
+<style>
+body {margin:0;font-family:Arial;background:#f5f5f5;}
+
+.top-link{
+    padding:10px 20px;
+    font-size:13px;
+}
+.top-link a{
+    text-decoration:none;
+    color:#555;
+}
+
+.header {background:#d50000;color:white;padding:12px;text-align:center;}
+.container {display:flex;height:calc(100vh - 90px);}
+
+.sidebar {width:28%;background:white;padding:10px;overflow-y:auto;}
+
+.search-box {margin-bottom:10px;}
+.search-box input {
+    width:100%;
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #ddd;
+    font-size:12px;
+    box-sizing:border-box;
+    background:#fafafa;
+}
+
+.course {
+    border:1px solid #ddd;
+    border-radius:8px;
+    padding:10px;
+    margin-bottom:8px;
+    font-size:12px;
+    background:white;
+}
+
+.type {font-size:9px;padding:2px 5px;border-radius:4px;}
+.obligatorio {background:#ffe5e5;color:#d50000;}
+.electivo {background:#e5f0ff;color:#0055cc;}
+
+button {
+    margin-top:6px;
+    padding:5px 8px;
+    border:none;
+    background:#d50000;
+    color:white;
+    border-radius:4px;
+    cursor:pointer;
+}
+
+.calendar {width:72%;padding:5px;}
+.grid {display:grid;grid-template-columns:60px repeat(7,1fr);}
+
+.cell,.hour,.day {
+    border:1px solid #ddd;
+    height:28px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:10px;
+    position:relative;
+}
+
+.day {background:#fafafa;font-weight:bold;}
+.hour {background:#fafafa;}
+
+.class-block {
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    background:#d50000;
+    color:white;
+    font-size:9px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:4px;
+    z-index:10;
+}
+
+.remove-btn {
+    position:absolute;
+    top:2px;
+    right:4px;
+    cursor:pointer;
+}
+
+.tooltip {
+    position:fixed;
+    background:#333;
+    color:white;
+    padding:6px;
+    font-size:10px;
+    border-radius:6px;
+    display:none;
+}
+
+.drawer {
+    position:fixed;
+    right:0;
+    top:0;
+    width:340px;
+    height:100%;
+    background:white;
+    transform:translateX(100%);
+    transition:0.3s;
+    padding:16px;
+    overflow-y:auto;
+    z-index:9999;
+}
+.drawer.open {transform:translateX(0);}
+
+.close-btn {
+    position:absolute;
+    top:10px;
+    right:12px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+.section {
+    border:1px solid #ddd;
+    border-radius:8px;
+    padding:10px;
+    margin-bottom:10px;
+    font-size:12px;
+}
+
+.final-btn {
+    position:fixed;
+    bottom:25px;
+    right:25px;
+    background:#d50000;
+    color:white;
+    padding:12px 18px;
+    border:none;
+    border-radius:10px;
+}
+</style>
+
+<script>
+let courses=[];
+let selectedCourses={};
+let courseData={};
+let courseSections={};
+
+const campuses=["Villa","Monterrico","San Isidro","San Miguel"];
+const modalidades=["Presencial","Virtual"];
+
+const courseNames=[
+"Fundamentos de Marketing","Comportamiento del Consumidor","Branding Estratégico",
+"Publicidad Digital","Investigación de Mercados","Diseño Gráfico","Data Analytics",
+"Comunicación Corporativa","Estrategia Comercial","Psicología del Marketing",
+"Innovación Empresarial","Marketing 360","Storytelling","UX Design",
+"E-commerce","Gestión de Marca","Neuromarketing","Relaciones Públicas",
+"Planeamiento Estratégico","Marketing de Contenidos","Big Data",
+"Producción Audiovisual","Creatividad Publicitaria","Comunicación Visual",
+"Finanzas Básicas","Contabilidad","Economía","Sociología","Antropología",
+"Business Analytics"
+];
+
+const profesores=[
+"Carlos Rodríguez","María Fernández","Diego Salazar","Ana Torres",
+"Jorge Ramírez","Lucía Herrera","Pedro Castillo","Valeria Rojas"
+];
+
+function generateCourses(){
+    courses=[];
+    courseNames.forEach((name,i)=>{
+        courses.push({
+            name,
+            type:i<5?"obligatorio":"electivo",
+            creditos:Math.floor(Math.random()*3)+2,
+            codigo:"UPC"+(100+i)
+        });
+
+        let sections=[];
+        let total=Math.floor(Math.random()*5)+1;
+
+        for(let j=0;j<total;j++){
+            sections.push({
+                profesor:profesores[Math.floor(Math.random()*profesores.length)],
+                nrc:10000+j
+            });
+        }
+
+        courseSections[name]=sections;
+    });
+
+    renderCourses(courses);
+}
+
+function renderCourses(list){
+    let container=document.getElementById("courses");
+    container.innerHTML="";
+
+    list.forEach(c=>{
+        let sections=courseSections[c.name].length;
+
+        container.innerHTML+=`
+        <div class="course">
+            <b>${c.name}</b><br>
+            Código: ${c.codigo} · ${c.creditos} créditos · 
+            <span class="type ${c.type}">${c.type}</span><br>
+            ${sections} secciones<br>
+            <button onclick="openDrawer('${c.name}')">Ver secciones</button>
+        </div>`;
+    });
+}
+
+function searchCourses(){
+    let v=document.getElementById("search").value.toLowerCase();
+
+    let f=courses.filter(c=>{
+        let matchCurso =
+            c.name.toLowerCase().includes(v) ||
+            c.codigo.toLowerCase().includes(v) ||
+            String(c.creditos).includes(v) ||
+            c.type.includes(v);
+
+        let matchProfesor = courseSections[c.name].some(s =>
+            s.profesor.toLowerCase().includes(v)
+        );
+
+        return matchCurso || matchProfesor;
+    });
+
+    renderCourses(f);
+}
+
+function openDrawer(course){
+    let d=document.getElementById("sections");
+    d.innerHTML=`<h3>${course}</h3>`;
+
+    courseSections[course].forEach((s,i)=>{
+        let day=["Lunes","Martes","Miércoles","Jueves","Viernes"][Math.floor(Math.random()*5)];
+        let hour=Math.floor(Math.random()*10)+7;
+        let campus=campuses[Math.floor(Math.random()*4)];
+        let modalidad=modalidades[Math.floor(Math.random()*2)];
+
+        d.innerHTML+=`
+        <div class="section">
+            NRC: ${s.nrc}<br>
+            Profesor: ${s.profesor}<br>
+            Horario: ${day} ${format(hour)} - ${format(hour+2)}<br>
+            Campus: ${campus}<br>
+            Vacantes: ${Math.floor(Math.random()*10)}<br>
+            Modalidad: ${modalidad}<br>
+            <button onclick="addClass('${course}','${day}',${hour},'${s.nrc}','${s.profesor}','${campus}','${modalidad}')">Agregar</button>
+        </div>`;
+    });
+
+    document.getElementById("drawer").classList.add("open");
+}
+
+function closeDrawer(){
+    document.getElementById("drawer").classList.remove("open");
+}
+
+function addClass(course,day,hour,nrc,prof,campus,modalidad){
+    removeClass(course);
+    courseData[course]={nrc,prof,campus,modalidad};
+    let duration=2;
+
+    for(let i=0;i<duration;i++){
+        document.getElementById(day+"-"+(hour+i)).innerHTML="";
+    }
+
+    let start=document.getElementById(day+"-"+hour);
+
+    let block=document.createElement("div");
+    block.className="class-block";
+    block.style.height=(duration*28)+"px";
+
+    block.innerHTML=`
+        <div class="remove-btn" onclick="removeClass('${course}')">✕</div>
+        ${course}
+    `;
+
+    block.onmouseenter=()=>tooltip(block,course);
+    block.onmouseleave=hide;
+
+    start.appendChild(block);
+
+    selectedCourses[course]={day,hour,duration};
+}
+
+function removeClass(course){
+    if(!selectedCourses[course]) return;
+
+    let {day,hour,duration}=selectedCourses[course];
+
+    for(let i=0;i<duration;i++){
+        document.getElementById(day+"-"+(hour+i)).innerHTML="";
+    }
+
+    delete selectedCourses[course];
+}
+
+function tooltip(el,course){
+    let r=el.getBoundingClientRect();
+    let t=document.getElementById("tooltip");
+    let d=courseData[course];
+
+    t.innerHTML=`${d.nrc}<br>${d.prof}<br>${d.campus}<br>${d.modalidad}`;
+    t.style.display="block";
+    t.style.left=(r.left+r.width/2-50)+"px";
+    t.style.top=(r.top-60)+"px";
+}
+
+function hide(){document.getElementById("tooltip").style.display="none";}
+
+function generateCalendar(){
+    let g=document.getElementById("calendar");
+    let days=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+
+    g.innerHTML="<div></div>"+days.map(d=>`<div class="day">${d}</div>`).join("");
+
+    for(let h=7;h<=23;h++){
+        g.innerHTML+=`<div class="hour">${format(h)}</div>`;
+        days.forEach(d=>{
+            g.innerHTML+=`<div class="cell" id="${d}-${h}"></div>`;
+        });
+    }
+}
+
+function format(h){
+    let ap=h>=12?"PM":"AM";
+    let hr=h>12?h-12:h;
+    return hr+":00 "+ap;
+}
+
+function reservar(){
+    alert("Matrícula registrada con "+Object.keys(selectedCourses).length+" cursos");
+}
+
+window.onload=()=>{
+    generateCourses();
+    generateCalendar();
+};
+</script>
+
+</head>
+
+<body>
+
+<!-- 🔥 BOTÓN CORRECTO -->
+<div class="top-link">
+<a href="periodo.html">← Volver</a>
+</div>
+
+<div class="header">Planificador UPC</div>
+
+<div class="container">
+
+<div class="sidebar">
+    <div class="search-box">
+        <input id="search" placeholder="Buscar curso, código, profesor..." onkeyup="searchCourses()">
+    </div>
+    <div id="courses"></div>
+</div>
+
+<div class="calendar">
+    <div class="grid" id="calendar"></div>
+    <div id="tooltip" class="tooltip"></div>
+</div>
+
+</div>
+
+<div id="drawer" class="drawer">
+    <div class="close-btn" onclick="closeDrawer()">✕</div>
+    <div id="sections"></div>
+</div>
+
+<button class="final-btn" onclick="reservar()">Reservar matrícula</button>
+
+</body>
+</html>

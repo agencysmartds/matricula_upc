@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Matrícula UPC</title>
+
+<style>
+body {
+    margin:0;
+    font-family:Arial;
+    background-image:url("fondo.jpg");
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+}
+
+.top-link{
+    padding:10px 20px;
+    font-size:13px;
+}
+.top-link a{
+    text-decoration:none;
+    color:#555;
+}
+
+.header {
+    background:#d50000;
+    color:white;
+    padding:12px;
+}
+
+.container {
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:calc(100vh - 90px);
+}
+
+.card {
+    background:rgba(255,255,255,0.95);
+    padding:40px;
+    border-radius:12px;
+    width:600px;
+    box-shadow:0 4px 20px rgba(0,0,0,0.15);
+}
+
+.primary-btn {
+    width:100%;
+    padding:14px;
+    background:#d50000;
+    color:white;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    margin-bottom:10px;
+}
+
+.secondary-btn {
+    width:100%;
+    padding:14px;
+    border:2px solid #d50000;
+    background:white;
+    color:#d50000;
+    border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-link">
+<a href="https://estudiante.upc.edu.pe/public">← Volver antes de matrícula</a>
+</div>
+
+<div class="header">Matrícula UPC</div>
+
+<div class="container">
+<div class="card">
+
+<h1>Arma tu próximo ciclo</h1>
+<p>Te ayudaremos a elegir tus cursos y organizar tu horario de forma estratégica.</p>
+
+<button class="primary-btn" onclick="location.href='periodo.html'">
+Empezar matrícula →
+</button>
+
+<button class="secondary-btn">
+Ver mi estado de inscripción
+</button>
+
+</div>
+</div>
+
+</body>
+</html>

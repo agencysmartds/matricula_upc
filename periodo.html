@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Seleccionar periodo</title>
+
+<style>
+body {
+    margin:0;
+    font-family:Arial;
+    background-image:url("fondo.jpg");
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+}
+
+.top-link{
+    padding:10px 20px;
+    font-size:13px;
+}
+.top-link a{
+    text-decoration:none;
+    color:#555;
+}
+
+.header {
+    background:#d50000;
+    color:white;
+    padding:12px;
+}
+
+.container {
+    padding:40px 80px;
+    background:rgba(255,255,255,0.95);
+    margin:40px;
+    border-radius:12px;
+}
+
+.grid {
+    display:flex;
+    gap:30px;
+}
+
+.card {
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    width:300px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.1);
+}
+
+.active {border:2px solid #d50000;}
+.disabled {opacity:0.5;}
+
+.badge {
+    padding:4px 8px;
+    font-size:10px;
+    border-radius:6px;
+    display:inline-block;
+    margin-bottom:10px;
+}
+
+.red {background:#d50000;color:white;}
+.gray {background:#ccc;color:white;}
+
+.btn {
+    margin-top:30px;
+    padding:12px 20px;
+    background:#d50000;
+    color:white;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+}
+</style>
+
+<script>
+function continuar(){
+    location.href="planificador_2.html";
+}
+</script>
+
+</head>
+
+<body>
+
+<div class="top-link">
+<a href="index.html">← Volver</a>
+</div>
+
+<div class="header">Matrícula UPC</div>
+
+<div class="container">
+
+<h1>Elige tu próximo ciclo</h1>
+<p>Selecciona el periodo en el que deseas matricularte.</p>
+
+<div class="grid">
+
+<div class="card active">
+<span class="badge red">Disponible</span>
+<h2>2026 - 1</h2>
+<p><b>Comunicación y Marketing</b></p>
+<p>Matrícula abierta</p>
+</div>
+
+<div class="card disabled">
+<span class="badge gray">Cerrado</span>
+<h2>2026 - 1</h2>
+<p><b>Administración y Marketing</b></p>
+<p>No disponible</p>
+</div>
+
+</div>
+
+<button class="btn" onclick="continuar()">Continuar →</button>
+
+</div>
+
+</body>
+</html>
